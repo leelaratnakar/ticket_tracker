@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <p class="muted">
+    {% for s in statuses %}{{ counts.get(s, 0) }} {{ s|lower }}{% if not loop.last %}, {% endif %}{% endfor %}
+  </p>
+  <form class="filters" method="get">
+    <select name="status" aria-label="Filter by status">
+      <option value="">All statuses</option>
+      {% for s in statuses %}<option value="{{ s }}" {% if s == current_status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+    <input type="search" name="q" value="{{ search }}" placeholder="Search title or description" aria-label="Search tickets">
+    <button type="submit">Filter</button>
+  </form>
+
+  {% if tickets %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>#</th><th>Ticket</th><th>Priority</th><th>Status</th><th>Updated</th><th>Actions</th></tr></thead>
+      <tbody>
+      {% for t in tickets %}
+        {% set i = statuses.index(t.status) %}
+        <tr>
+          <td>{{ t.id }}</td>
+          <td><strong>{{ t.title }}</strong>{% if t.description %}<br><span class="muted">{{ t.description|truncate(90) }}</span>{% endif %}</td>
+          <td>{{ t.priority }}</td>
+          <td><span class="chip status-{{ t.status|lower|replace(' ', '-') }}">{{ t.status }}</span></td>
+          <td class="muted">{{ t.updated_at }}</td>
+          <td>
+            <div class="actions">
+              {% if i < statuses|length - 1 %}
+              <form method="post" action="{{ url_for('advance_ticket', ticket_id=t.id) }}"><button type="submit">Move to {{ statuses[i + 1]|lower }}</button></form>
+              {% endif %}
+              <a class="btn secondary" href="{{ url_for('edit_ticket', ticket_id=t.id) }}">Edit</a>
+              <form method="post" action="{{ url_for('delete_ticket', ticket_id=t.id) }}" onsubmit="return confirm('Delete this ticket?');"><button class="danger" type="submit">Delete</button></form>
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p>No tickets match. Create a ticket to get started.</p>
+  {% endif %}
+</div>
+{% endblock %}

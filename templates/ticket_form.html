@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}{{ heading }}{% endblock %}
+{% block content %}
+<div class="panel form">
+  <h1>{{ heading }}</h1>
+  {% for e in errors %}<div class="error" role="alert">{{ e }}</div>{% endfor %}
+  <form method="post">
+    <label for="title">Title</label>
+    <input id="title" name="title" maxlength="120" value="{{ ticket.title or '' }}" required>
+
+    <label for="description">Description</label>
+    <textarea id="description" name="description" rows="4">{{ ticket.description or '' }}</textarea>
+
+    <label for="priority">Priority</label>
+    <select id="priority" name="priority">
+      {% for p in priorities %}<option {% if ticket.priority == p or (not ticket.priority and p == 'Medium') %}selected{% endif %}>{{ p }}</option>{% endfor %}
+    </select>
+
+    <label for="status">Status</label>
+    <select id="status" name="status">
+      {% for s in statuses %}<option {% if ticket.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+    </select>
+
+    <div class="buttons">
+      <button type="submit">Save ticket</button>
+      <a class="btn secondary" href="{{ url_for('index') }}">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
